@@ -22,7 +22,20 @@ only emitted for telegraf, init-firehose and mountSecrets.
 */}}
 {{- define "firehose.kafkaSecurityEnabled" -}}
 {{- $kafkaSecurity := .Values.kafka_security | default dict -}}
-{{- if or $kafkaSecurity.ssl_config_credential $kafkaSecurity.jaas_config_credential $kafkaSecurity.kafka_token_enabled -}}
+{{- $dlqKafkaSecurity := .Values.dlq_kafka_security | default dict -}}
+{{- if or $kafkaSecurity.ssl_config_credential $kafkaSecurity.jaas_config_credential $kafkaSecurity.kafka_token_enabled $dlqKafkaSecurity.ssl_config_credential $dlqKafkaSecurity.kafka_token_enabled -}}
+true
+{{- end -}}
+{{- end }}
+
+{{/*
+Renders a non-empty string when either the source or the DLQ kafka stream is
+OAUTHBEARER, so the projected kafka token is mounted once for both.
+*/}}
+{{- define "firehose.kafkaTokenEnabled" -}}
+{{- $kafkaSecurity := .Values.kafka_security | default dict -}}
+{{- $dlqKafkaSecurity := .Values.dlq_kafka_security | default dict -}}
+{{- if or $kafkaSecurity.kafka_token_enabled $dlqKafkaSecurity.kafka_token_enabled -}}
 true
 {{- end -}}
 {{- end }}
